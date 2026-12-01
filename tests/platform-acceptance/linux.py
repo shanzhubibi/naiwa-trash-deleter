@@ -7,6 +7,9 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
+config = TemporaryDirectory()
+os.environ["XDG_CONFIG_HOME"] = config.name
+
 from gi.repository import Gio, GLib
 
 EXTENSION = Path("/usr/share/nautilus-python/extensions/naiwa_menu.py")
@@ -30,17 +33,19 @@ with patch.object(menu.subprocess, "Popen") as launch:
 sys.path.insert(0, str(LAUNCHER.parent))
 from naiwa import Gtk, Naiwa
 
-with TemporaryDirectory() as config:
-    os.environ["XDG_CONFIG_HOME"] = config
-    app = Naiwa()
-    assert app.register()
-    app.activate()
-    dialogs = [window for window in app.get_windows() if isinstance(window, Gtk.MessageDialog)]
-    dialog, = dialogs
-    assert "喂给奶蛙" in dialog.get_property("secondary-text")
-    dialog.response(Gtk.ResponseType.OK)
-    assert (Path(GLib.get_user_config_dir()) / "naiwa-trash-deleter" / "usage-guide-seen").is_file()
-    app.window.close()
-    app.activate()
-    assert all(not isinstance(window, Gtk.MessageDialog) for window in app.get_windows())
-    app.window.close()
+def guide_windows():
+    windows = Gtk.Window.get_toplevels()
+    return [window for i in range(windows.get_n_items())
+            if isinstance(window := windows.get_item(i), Gtk.MessageDialog) and window.get_visible()]
+
+app = Naiwa()
+assert app.register()
+app.activate()
+dialog, = guide_windows()
+assert "喂给奶蛙" in dialog.get_property("secondary-text")
+dialog.response(Gtk.ResponseType.OK)
+assert (Path(GLib.get_user_config_dir()) / "naiwa-trash-deleter" / "usage-guide-seen").is_file()
+app.window.close()
+app.activate()
+assert not guide_windows()
+app.window.close()
