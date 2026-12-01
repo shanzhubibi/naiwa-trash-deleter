@@ -1,0 +1,2 @@
+# Keep the original asset bytes and SHA-256 manifest identical on every host.
+Assets/** -text
