@@ -5,6 +5,7 @@ internal static class Test
     [STAThread]
     static void Main()
     {
+        CheckExplorerRegistration();
         CheckInstaller();
         string name = "Naiwa-acceptance-" + Guid.NewGuid().ToString("N") + ".txt";
         string path = Path.Combine(Path.GetTempPath(), name);
@@ -26,6 +27,34 @@ internal static class Test
         }
         throw new IOException("The fixture was not found in the Windows Shell Recycle Bin.");
     }
+    private static void CheckExplorerRegistration()
+    {
+        string sandbox = @"Software\NaiwaAcceptance\" + Guid.NewGuid().ToString("N");
+        using var current = Microsoft.Win32.Registry.CurrentUser;
+        try
+        {
+            using var classes = current.CreateSubKey(sandbox);
+            const string command = "\"C:\\Naiwa test\\Naiwa.exe\" \"%1\"";
+            ExplorerMenu.Apply(classes, command, uninstall: false);
+            foreach (string target in new[] { "*", "Directory" })
+            {
+                using var key = classes.OpenSubKey($@"{target}\shell\NaiwaTrashDeleter");
+                using var child = key?.OpenSubKey("command");
+                if ((string?)key?.GetValue(null) != "喂给奶蛙……" ||
+                    (string?)child?.GetValue(null) != command)
+                    throw new IOException("Explorer command mismatch.");
+            }
+            ExplorerMenu.Apply(classes, command, uninstall: true);
+            foreach (string target in new[] { "*", "Directory" })
+            {
+                using var remaining = classes.OpenSubKey($@"{target}\shell\NaiwaTrashDeleter");
+                if (remaining is not null) throw new IOException("Explorer entry was not removed.");
+            }
+            Console.WriteLine("Explorer menu registration and uninstall passed.");
+        }
+        finally { current.DeleteSubKeyTree(sandbox, throwOnMissingSubKey: false); }
+    }
+
     private static void CheckInstaller()
     {
         string root = Directory.CreateTempSubdirectory("Naiwa-install-").FullName;

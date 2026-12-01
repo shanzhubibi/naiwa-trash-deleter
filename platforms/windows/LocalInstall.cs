@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Microsoft.Win32;
 using System.Runtime.InteropServices;
 
 internal static class LocalInstall
@@ -15,12 +16,18 @@ internal static class LocalInstall
             return;
         }
 
-        if (MessageBox.Show(uninstall ? "卸载当前用户的奶蛙删除器？" : "为当前用户安装奶蛙删除器？",
+        if (MessageBox.Show(uninstall ? "卸载当前用户的奶蛙删除器？" : "为当前用户安装奶蛙删除器？\n\n" + UsageGuide.Instructions,
                 "奶蛙删除器", MessageBoxButton.OKCancel) != MessageBoxResult.OK)
             return;
 
+        using var classes = Registry.CurrentUser.CreateSubKey(@"Software\Classes");
+        var command = $"\"{Path.Combine(install, "Naiwa.exe")}\" \"%1\"";
+        ExplorerMenu.CheckOwnership(classes, command);
         Apply(AppContext.BaseDirectory, install, shortcutPath, uninstall);
-        MessageBox.Show(uninstall ? "已卸载奶蛙删除器。" : "已安装。可通过资源管理器的「发送到」召唤奶蛙。");
+        ExplorerMenu.Apply(classes, command, uninstall);
+        MessageBox.Show(uninstall ? "已卸载奶蛙删除器。" : "已安装。",
+            "奶蛙删除器");
+        if (!uninstall) UsageGuide.MarkSeen();
     }
 
     internal static void Apply(string source, string install, string shortcutPath, bool uninstall)
@@ -69,5 +76,28 @@ internal static class LocalInstall
             Marshal.ReleaseComObject(shortcut);
             Marshal.ReleaseComObject(shell);
         }
+    }
+}
+
+internal static class UsageGuide
+{
+    private const string Settings = @"Software\NaiwaTrashDeleter";
+    internal const string Instructions =
+        "在文件资源管理器中右键文件或文件夹 →「显示更多选项」→「喂给奶蛙……」。\n" +
+        "也可以使用经典菜单里的「发送到」→「喂给奶蛙」。系统自带的删除照常工作。";
+
+    internal static bool HasSeen =>
+        Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\" + Settings, "HasSeenUsageGuide", 0) is 1;
+
+    internal static void Show(Window owner)
+    {
+        MessageBox.Show(owner, Instructions, "使用说明", MessageBoxButton.OK);
+        MarkSeen();
+    }
+
+    internal static void MarkSeen()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Settings);
+        key.SetValue("HasSeenUsageGuide", 1);
     }
 }

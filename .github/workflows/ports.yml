@@ -29,19 +29,26 @@ jobs:
       matrix:
         image: ['ubuntu:24.04', 'ubuntu:26.04']
     runs-on: ubuntu-latest
-    container: ${{ matrix.image }}
+    container:
+      image: ${{ matrix.image }}
+      volumes:
+        - /etc/ssl/certs/ca-certificates.crt:/run/runner-ca-certificates.crt:ro
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: |
-          apt-get update
-          apt-get install -y python3 python3-gi gir1.2-gtk-4.0 python3-nautilus gstreamer1.0-plugins-base xvfb xauth dbus-x11
-          if apt-cache show libgtk-4-media-gstreamer >/dev/null 2>&1; then apt-get install -y libgtk-4-media-gstreamer; fi
+          printf '%s\n' 'Acquire::https::CaInfo "/run/runner-ca-certificates.crt";' > /etc/apt/apt.conf.d/99-runner-ca
+          sed -i 's|http://archive.ubuntu.com|https://archive.ubuntu.com|g; s|http://security.ubuntu.com|https://security.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
+          apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
+          apt-get install -y binutils python3 xvfb xauth dbus-x11
           /usr/bin/python3 -m py_compile platforms/linux/*.py
           /usr/bin/python3 platforms/linux/test_identity.py
-          timeout 30s dbus-run-session -- xvfb-run -a /usr/bin/python3 platforms/linux/naiwa.py --smoke-preview
           ./platforms/linux/package.sh
-          dpkg-deb -I dist/naiwa-trash-deleter_1.36_all.deb
+          apt-get install -y ./dist/naiwa-trash-deleter_1.36.6_all.deb
+          timeout 30s dbus-run-session -- xvfb-run -a naiwa-trash-deleter --smoke-preview
+          timeout 30s dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/platform-acceptance/linux.py
+          apt-get remove -y naiwa-trash-deleter
+          test ! -e /usr/share/nautilus-python/extensions/naiwa_menu.py
           cd Assets
           sha256sum --check --quiet SHA256SUMS

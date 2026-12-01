@@ -420,11 +420,32 @@ final class Delegate:NSObject,NSApplicationDelegate {
         menu.addItem(withTitle:"播放动画预览",action:#selector(preview),keyEquivalent:"")
         let sound = menu.addItem(withTitle: "播放音效", action: #selector(toggleSoundEffects(_:)), keyEquivalent: "")
         sound.state = SoundEffects.enabled ? .on : .off
+        menu.addItem(withTitle:"使用说明",action:#selector(showUsageGuide),keyEquivalent:"")
         menu.addItem(withTitle:"Finder 右键扩展设置…",action:#selector(finderExtensionSettings),keyEquivalent:"")
         menu.addItem(withTitle:"退出奶蛙删除器",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         for entry in menu.items where entry.action != #selector(NSApplication.terminate(_:)){entry.target=self}
         item?.menu=menu
-        if CommandLine.arguments.contains("--preview"){preview()}
+        if CommandLine.arguments.contains("--preview") {
+            preview()
+        } else if !UserDefaults.standard.bool(forKey: "hasSeenUsageGuide") {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.scene == nil else { return }
+                self.showUsageGuide()
+            }
+        }
+    }
+    @objc func showUsageGuide() {
+        let alert = NSAlert()
+        alert.messageText = "怎么喂给奶蛙？"
+        alert.informativeText = """
+        在 Finder 中右键选中的文件或文件夹，点「喂给奶蛙……」。
+        如果没看到，在奶蛙菜单栏打开「Finder 右键扩展设置…」启用扩展，也可以查看右键菜单里的「服务」。
+        系统自带的删除照常工作。
+        """
+        alert.addButton(withTitle: "知道了")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+        UserDefaults.standard.set(true, forKey: "hasSeenUsageGuide")
     }
     @objc func finderExtensionSettings() {
         FIFinderSyncController.showExtensionManagementInterface()

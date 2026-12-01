@@ -35,12 +35,12 @@
 | 平台 | 构建目标 | 已验证与未实测 |
 | --- | --- | --- |
 | macOS | 14.0 起，Apple 芯片与 Intel | 在 Apple 芯片 macOS 27.2.1 验证了取消、系统废纸篓和还原。macOS 14、Intel 和 Finder 右键端到端未实测。当前通过源码安装。 |
-| Windows | Windows 11 25H2 起，x64 | 在 Parallels 的 Windows 11 ARM64 中以 x64 模拟验证了隔离安装、快捷方式、卸载、关闭确认窗及回收还原。原生 x64 和资源管理器右键端到端未实测。 |
+| Windows | Windows 11 25H2 起，x64 | 在 Parallels 的 Windows 11 ARM64 中以 x64 模拟验证了安装、卸载、系统回收和还原，以及桌面文件夹从经典右键菜单触发动画。1.36.6 在该虚拟机复测了目标图标和名称的留白。原生 x64 桌面仍待复核。 |
 | Ubuntu | 24.04、26.04 LTS GNOME，x64 | 已校验安装包结构和文件身份测试。两版 GNOME 的安装、Nautilus 右键、废纸篓和还原均未实测。 |
 
 ### 从右键找到奶蛙
 
-当前 GitHub Releases 的 Windows ZIP 安装后，请先在经典右键菜单中查看「发送到」→「喂给奶蛙」。下表的直接入口和内置「使用说明」适用于包含这次更新的构建。
+安装 1.36.6 后，按下表找到「喂给奶蛙……」。系统自带的「删除」照常工作。
 
 | 系统 | 操作路径 | 重新打开指引 |
 | --- | --- | --- |
@@ -67,4 +67,4 @@ Ubuntu 安装 `python3-gi`、`gir1.2-gtk-4.0` 和 `python3-nautilus` 后运行 `
 
 Windows 下载归档可用 `python3 platforms/windows/package.py <publish 目录> dist` 生成。完整解包后双击 `Install.cmd` 为当前用户安装，用同包的 `Uninstall.cmd` 卸载。Linux 安装包可在 Ubuntu 运行 `platforms/linux/package.sh` 生成。
 
-在 Ubuntu 使用 `sudo apt install ./naiwa-trash-deleter_1.36_all.deb` 安装，重开 Nautilus 后可使用右键入口。验证下载文件时使用随包 SHA-256 清单。
+在 Ubuntu 使用 `sudo apt install ./naiwa-trash-deleter_1.36.6_all.deb` 安装，重开 Nautilus 后可使用右键入口。验证下载文件时使用随包 SHA-256 清单。
