@@ -33,7 +33,9 @@ xcrun stapler staple 'dist/奶蛙删除器.app'
 
 ## 1.36 下载候选
 
-- Windows x64 候选为 `Naiwa-1.36-windows-x64.zip`。随包提供当前用户安装和卸载入口。交叉构建、ZIP 解包和内嵌原版素材校验通过。现有 Windows ARM 虚拟机的后台预览探测未观察到窗口，目标 x64 桌面的安装、卸载及资源管理器验收仍待完成。
+- Windows x64 候选为 `Naiwa-1.36-windows-x64.zip`。随包提供当前用户安装和卸载入口。交叉构建、ZIP 解包和内嵌原版素材校验通过。Windows ARM64 虚拟机以 x64 模拟运行了完整的合成动画自检并正常退出。目标 x64 桌面的安装、卸载及资源管理器验收仍待完成。
 - Ubuntu 候选为 `naiwa-trash-deleter_1.36_all.deb`。归档结构、文件权限、Nautilus 脚本语法和原版素材已核对。Ubuntu 24.04 与 26.04 GNOME 上的包依赖解析、安装、卸载和废纸篓行为仍待验证。
 - macOS 首发提供源码安装说明。已验证主应用和扩展的双架构及最低系统版本。公开公证包留到 Developer ID Application 可用后制作。
 - 三端安装或回收实测完成后再确认公开清单。发布时核对下载附件和对应 SHA-256，公开仓库的 CI 需另行验证。
+
+Windows 和 Ubuntu 的 CI 现在会运行无真实文件的完整动画自检。Ubuntu 自检用虚拟显示，实际 GNOME Wayland 和 Nautilus 交互仍按实机清单验收。

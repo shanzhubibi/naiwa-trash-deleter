@@ -28,10 +28,13 @@ internal static class Program
             }
             return;
         }
+        bool smoke = args is ["--smoke-preview"];
+        if (smoke) args = [];
         using var instance = new Mutex(true, "Local\\NaiwaTrashDeleter", out bool first);
-        if (!first) return;
+        if (!first) { if (smoke) Environment.ExitCode = 2; return; }
         var app = new Application();
-        app.Run(new Scene(args));
+        if (smoke) Environment.ExitCode = 1;
+        app.Run(new Scene(args, smoke));
     }
 }
 
@@ -64,7 +67,7 @@ internal sealed class Scene : Window
     private readonly Dictionary<string, FileIdentity> selection = new(StringComparer.OrdinalIgnoreCase);
     private readonly string assets = Path.Combine(AppContext.BaseDirectory, "Assets");
 
-    internal Scene(string[] paths)
+    internal Scene(string[] paths, bool smoke)
     {
         Title = "奶蛙删除器";
         Width = 570;
@@ -93,6 +96,7 @@ internal sealed class Scene : Window
         cancel.Click += (_, _) => Close();
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
         confirm.Click += (_, _) => Execute();
+        if (smoke) Closed += (_, _) => Environment.ExitCode = previewCompleted ? 0 : 1;
         Closed += (_, _) => { timer.Stop(); foreach (var sound in sounds.Values) sound.Close(); };
         Loaded += (_, _) =>
         {
@@ -101,7 +105,11 @@ internal sealed class Scene : Window
             {
                 foreach (string path in paths) selection.TryAdd(path, FileIdentity.Read(path));
                 Play([("walk", 40), ("look", 36), ("laugh", 88), ("point", 79)],
-                     () => confirm.IsEnabled = true);
+                     () =>
+                     {
+                         confirm.IsEnabled = true;
+                         if (smoke) Execute();
+                     });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
@@ -109,6 +117,8 @@ internal sealed class Scene : Window
             }
         };
     }
+
+    private bool previewCompleted;
 
     private void Execute()
     {
@@ -140,7 +150,11 @@ internal sealed class Scene : Window
             return;
         }
         status.Text = selection.Count == 0 ? "动画预览" : "已移入回收站";
-        Play([("eat", 97), ("squat", 98), ("leaveStart", 12), ("depart", 40)], Close);
+        Play([("eat", 97), ("squat", 98), ("leaveStart", 12), ("depart", 40)], () =>
+        {
+            previewCompleted = selection.Count == 0 && frame.Source is not null;
+            Close();
+        });
     }
 
     private void Play((string Name, int Count)[] clips, Action done)

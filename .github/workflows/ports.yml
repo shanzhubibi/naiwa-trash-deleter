@@ -13,6 +13,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet publish platforms/windows/Naiwa.csproj -c Release -r win-x64 --self-contained
+      - shell: pwsh
+        run: |
+          $exe = "platforms/windows/bin/Release/net10.0-windows/win-x64/publish/Naiwa.exe"
+          $preview = Start-Process -FilePath $exe -ArgumentList "--smoke-preview" -PassThru
+          if (!$preview.WaitForExit(30000)) { $preview.Kill(); throw "Preview timed out" }
+          if ($preview.ExitCode -ne 0) { throw "Preview failed: $($preview.ExitCode)" }
       - run: python platforms/windows/package.py platforms/windows/bin/Release/net10.0-windows/win-x64/publish dist
       - shell: bash
         run: |
@@ -30,10 +36,11 @@ jobs:
           persist-credentials: false
       - run: |
           apt-get update
-          apt-get install -y python3 python3-gi gir1.2-gtk-4.0 python3-nautilus gstreamer1.0-plugins-base
+          apt-get install -y python3 python3-gi gir1.2-gtk-4.0 python3-nautilus gstreamer1.0-plugins-base xvfb xauth dbus-x11
           if apt-cache show libgtk-4-media-gstreamer >/dev/null 2>&1; then apt-get install -y libgtk-4-media-gstreamer; fi
           /usr/bin/python3 -m py_compile platforms/linux/*.py
           /usr/bin/python3 platforms/linux/test_identity.py
+          timeout 30s dbus-run-session -- xvfb-run -a /usr/bin/python3 platforms/linux/naiwa.py --smoke-preview
           ./platforms/linux/package.sh
           dpkg-deb -I dist/naiwa-trash-deleter_1.36_all.deb
           cd Assets

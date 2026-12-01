@@ -24,10 +24,12 @@ ASSETS = Path(__file__).resolve().parents[2] / "Assets"
 
 
 class Naiwa(Gtk.Application):
-    def __init__(self):
+    def __init__(self, smoke=False):
         super().__init__(application_id="io.github.naiwa.TrashDeleter",
                          flags=Gio.ApplicationFlags.HANDLES_OPEN)
         self.window = None
+        self.smoke = smoke
+        self.preview_completed = False
 
     def do_activate(self):
         self.show([])
@@ -140,6 +142,10 @@ class Naiwa(Gtk.Application):
             window.present()
             return
 
+        def complete_preview():
+            self.preview_completed = not snapshot and picture.get_paintable() is not None
+            window.close()
+
         def execute(_):
             confirm.set_sensitive(False)
             try:
@@ -160,13 +166,16 @@ class Naiwa(Gtk.Application):
                 return
             label.set_text("已移入废纸篓" if snapshot else "动画预览")
             play([("eat", 97), ("squat", 98),
-                  ("leaveStart", 12), ("depart", 40)], window.close)
+                  ("leaveStart", 12), ("depart", 40)], complete_preview)
 
         confirm.connect("clicked", execute)
         window.present()
         play([("walk", 40), ("look", 36), ("laugh", 88), ("point", 79)],
-             lambda: confirm.set_sensitive(True))
+             lambda: execute(None) if self.smoke else confirm.set_sensitive(True))
 
 
 if __name__ == "__main__":
-    raise SystemExit(Naiwa().run(sys.argv))
+    smoke = sys.argv[1:] == ["--smoke-preview"]
+    app = Naiwa(smoke)
+    status = app.run(sys.argv[:1] if smoke else sys.argv)
+    raise SystemExit(status or int(smoke and not app.preview_completed))
