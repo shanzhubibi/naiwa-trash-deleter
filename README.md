@@ -38,7 +38,17 @@
 | Windows | Windows 11 25H2 起，x64 | 在 Parallels 的 Windows 11 ARM64 中以 x64 模拟验证了隔离安装、快捷方式、卸载、关闭确认窗及回收还原。原生 x64 和资源管理器右键端到端未实测。 |
 | Ubuntu | 24.04、26.04 LTS GNOME，x64 | 已校验安装包结构和文件身份测试。两版 GNOME 的安装、Nautilus 右键、废纸篓和还原均未实测。 |
 
-Windows 的入口是「显示更多选项 → 发送到 → 喂给奶蛙」，Ubuntu 的入口是 Nautilus 右键「喂给奶蛙……」。详细记录见 [发布与验收](RELEASE.md)。
+### 从右键找到奶蛙
+
+当前 GitHub Releases 的 Windows ZIP 安装后，请先在经典右键菜单中查看「发送到」→「喂给奶蛙」。下表的直接入口和内置「使用说明」适用于包含这次更新的构建。
+
+| 系统 | 操作路径 | 重新打开指引 |
+| --- | --- | --- |
+| macOS | Finder 右键 →「喂给奶蛙……」。没有显示时，在菜单栏启用 Finder 扩展，或查看右键「服务」。 | 奶蛙菜单栏 →「使用说明」 |
+| Windows 11 | 先运行解包后的 `Install.cmd`，再右键 →「显示更多选项」→「喂给奶蛙……」。也可用经典菜单的「发送到」→「喂给奶蛙」。 | 双击同包的 `Open Naiwa.cmd` →「使用说明」 |
+| Ubuntu GNOME | 「文件」（Nautilus）右键 →「喂给奶蛙……」。初次安装后重启 Nautilus。 | 从应用列表打开奶蛙 →「使用说明」 |
+
+选择「喂给奶蛙……」会触发动画。系统自带的「删除」照常工作。详细记录见 [发布与验收](RELEASE.md)。
 
 Windows 开发构建使用 .NET 10 SDK。发布到固定目录后，运行 `platforms/windows/install-menu.ps1 -Executable <Naiwa.exe 的完整路径>` 创建当前用户的发送到快捷方式。移除入口时，从 `shell:sendto` 中移除「喂给奶蛙」快捷方式。
 
