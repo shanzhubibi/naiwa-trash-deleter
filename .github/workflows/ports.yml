@@ -26,6 +26,7 @@ jobs:
           sha256sum --check --quiet SHA256SUMS
   linux:
     strategy:
+      fail-fast: false
       matrix:
         image: ['ubuntu:24.04', 'ubuntu:26.04']
     runs-on: ubuntu-latest

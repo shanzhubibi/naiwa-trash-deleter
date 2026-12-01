@@ -7,9 +7,6 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import gi
-
-gi.require_version("Nautilus", "4.0")
 from gi.repository import Gio, GLib
 
 EXTENSION = Path("/usr/share/nautilus-python/extensions/naiwa_menu.py")
