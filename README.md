@@ -30,13 +30,15 @@
 
 [隐私](PRIVACY.md) · [安全](SECURITY.md) · [发布与验收](RELEASE.md)
 
-## Windows 和 Linux
+## 兼容性与验证范围
 
-| 平台 | 首发验收目标 | 文件管理器入口 |
+| 平台 | 构建目标 | 已验证与未实测 |
 | --- | --- | --- |
-| macOS | 14.0 起，Apple 芯片与 Intel | Finder 右键及「服务」 |
-| Windows | Windows 11 25H2 起，x64 | 资源管理器 → 显示更多选项 → 发送到 → 喂给奶蛙 |
-| Linux | Ubuntu 24.04、26.04 LTS GNOME，x64 | Nautilus 右键 → 喂给奶蛙…… |
+| macOS | 14.0 起，Apple 芯片与 Intel | 在 Apple 芯片 macOS 27.2.1 验证了取消、系统废纸篓和还原。macOS 14、Intel 和 Finder 右键端到端未实测。当前通过源码安装。 |
+| Windows | Windows 11 25H2 起，x64 | 在 Parallels 的 Windows 11 ARM64 中以 x64 模拟验证了隔离安装、快捷方式、卸载、关闭确认窗及回收还原。原生 x64 和资源管理器右键端到端未实测。 |
+| Ubuntu | 24.04、26.04 LTS GNOME，x64 | 已校验安装包结构和文件身份测试。两版 GNOME 的安装、Nautilus 右键、废纸篓和还原均未实测。 |
+
+Windows 的入口是「显示更多选项 → 发送到 → 喂给奶蛙」，Ubuntu 的入口是 Nautilus 右键「喂给奶蛙……」。详细记录见 [发布与验收](RELEASE.md)。
 
 Windows 开发构建使用 .NET 10 SDK。发布到固定目录后，运行 `platforms/windows/install-menu.ps1 -Executable <Naiwa.exe 的完整路径>` 创建当前用户的发送到快捷方式。移除入口时，从 `shell:sendto` 中移除「喂给奶蛙」快捷方式。
 

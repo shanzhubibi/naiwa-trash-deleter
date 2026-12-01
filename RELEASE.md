@@ -29,14 +29,14 @@ xcrun stapler staple 'dist/奶蛙删除器.app'
 
 - Windows 在目标版本实机用 `dotnet publish` 构建 x64，安装当前用户的「发送到」入口。验证多选参数、权限拒绝、取消、回收站禁用、超出回收容量和「还原」。检查无法回收时文件留在原处。
 - Ubuntu 24.04 与 26.04 分别运行 `platforms/linux/package.sh` 构建同一份 `.deb`，在干净的 GNOME 会话安装、重启 Nautilus，再验证右键入口、Wayland 动画、系统废纸篓和还原。卸载后检查菜单消失。
-- 三个平台验收完成后，审阅公开清单并取得确认，然后创建 `naiwa-trash-deleter` 公开仓库，首次推送和打标签。签名及安装终验完成后再上下载附件与 SHA-256。
+- 将首发实测范围和未验证项写入 README，审阅公开清单并取得确认后，创建 `naiwa-trash-deleter` 公开仓库，首次推送和打标签。源码先公开。Windows 和 Ubuntu 下载候选包随后作为预发行附件提供，并附 SHA-256。macOS 提供源码安装，公证包待具备签名条件后制作。
 
 ## 1.36 下载候选
 
 - Windows x64 候选为 `Naiwa-1.36-windows-x64.zip`。随包提供当前用户安装和卸载入口。交叉构建、ZIP 解包和内嵌原版素材校验通过。Windows ARM64 虚拟机以 x64 模拟运行了完整的合成动画自检并正常退出。目标 x64 桌面的安装、卸载及资源管理器验收仍待完成。
 - Ubuntu 候选为 `naiwa-trash-deleter_1.36_all.deb`。归档结构、文件权限、Nautilus 脚本语法和原版素材已核对。Ubuntu 24.04 与 26.04 GNOME 上的包依赖解析、安装、卸载和废纸篓行为仍待验证。
 - macOS 首发提供源码安装说明。已验证主应用和扩展的双架构及最低系统版本。公开公证包留到 Developer ID Application 可用后制作。
-- 三端安装或回收实测完成后再确认公开清单。发布时核对下载附件和对应 SHA-256，公开仓库的 CI 需另行验证。
+- 首发以现有实测证据为准，未验证的目标系统和文件管理器行为已在 README 标注。发布时核对下载附件和对应 SHA-256，公开仓库的 CI 需另行验证。
 
 Windows 和 Ubuntu 的 CI 现在会运行无真实文件的完整动画自检。Ubuntu 自检用虚拟显示，实际 GNOME Wayland 和 Nautilus 交互仍按实机清单验收。
 
