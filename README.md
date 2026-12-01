@@ -48,7 +48,12 @@ dotnet publish platforms/windows/Naiwa.csproj -c Release -r win-x64 --self-conta
 
 Ubuntu 安装 `python3-gi`、`gir1.2-gtk-4.0` 和 `python3-nautilus` 后运行 `platforms/linux/install-menu.sh`，重启 Nautilus。运行 `/usr/bin/python3 platforms/linux/naiwa.py` 可单独打开预览。移除入口时，移除用户扩展目录下的 `naiwa_menu.py` 后重启 Nautilus。Windows 和 Linux 在独立窗口内播放动画。
 
-自有代码使用 [MIT](LICENSE)。`Assets/` 中的奶蛙原版素材沿用[素材来源说明](Assets/素材来源.txt)。
+## 源码许可与素材
+
+自有源码和文档在项目有权授权的范围内采用 [MIT](LICENSE)。
+奶蛙原版角色、动画与音效的来源、适用条款及待确认范围见 [素材来源与使用范围](Assets/README.md)。本项目为非官方作品。
+
+从本仓库的 [GitHub Releases](https://github.com/shanzhubibi/naiwa-trash-deleter/releases) 获取下载附件，并与该发行随附的 SHA-256 比对。报告安全问题前请阅读 [安全说明](SECURITY.md)。
 
 Windows 下载归档可用 `python3 platforms/windows/package.py <publish 目录> dist` 生成。完整解包后双击 `Install.cmd` 为当前用户安装，用同包的 `Uninstall.cmd` 卸载。Linux 安装包可在 Ubuntu 运行 `platforms/linux/package.sh` 生成。
 

@@ -21,6 +21,8 @@ cp Resources/Extension-Info.plist "$extension/Contents/Info.plist"
 cp Resources/PrivacyInfo.xcprivacy "$app_resources/"
 cp -R Assets/frames Assets/audio "$app_resources/"
 cp "Assets/素材来源.txt" "$app_resources/"
+cp Assets/README.md "$app_resources/素材使用范围.md"
+cp LICENSE "$app_resources/LICENSE"
 
 for plist in "$app/Contents/Info.plist" "$extension/Contents/Info.plist" "$app_resources/PrivacyInfo.xcprivacy"; do
     /usr/bin/plutil -lint "$plist"

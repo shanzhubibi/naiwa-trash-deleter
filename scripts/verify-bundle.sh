@@ -25,6 +25,8 @@ sandbox=$(/usr/bin/codesign --display --xml --entitlements - "$extension" 2>/dev
     /usr/bin/plutil -extract 'com\.apple\.security\.app-sandbox' raw -o - -)
 test "$sandbox" = true
 cmp Resources/PrivacyInfo.xcprivacy "$resources/PrivacyInfo.xcprivacy"
+cmp Assets/README.md "$resources/素材使用范围.md"
+cmp LICENSE "$resources/LICENSE"
 test "$(find "$resources/frames" -type f -name '*.png' | wc -l | tr -d ' ')" -eq 491
 test "$(find "$resources/audio" -type f -name '*.wav' | wc -l | tr -d ' ')" -eq 9
 (
