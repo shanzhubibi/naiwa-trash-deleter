@@ -39,3 +39,9 @@ xcrun stapler staple 'dist/奶蛙删除器.app'
 - 三端安装或回收实测完成后再确认公开清单。发布时核对下载附件和对应 SHA-256，公开仓库的 CI 需另行验证。
 
 Windows 和 Ubuntu 的 CI 现在会运行无真实文件的完整动画自检。Ubuntu 自检用虚拟显示，实际 GNOME Wayland 和 Nautilus 交互仍按实机清单验收。
+
+## 本机与 Parallels 补充验收
+
+- 本机 Apple 芯片 macOS 27.2.1 已通过真实系统回收 API 测试。验收程序将自己生成的文件移入废纸篓，按 API 返回路径还原并逐字核对内容，未启动第二个奶蛙。Finder 菜单和「放回原处」图形操作仍待验证。
+- Windows 11 ARM64 虚拟机使用 x64 模拟执行了应用的真实 Shell 回收流程。首次运行发现回收接口的对象封送导致崩溃，已修正为传递系统返回的原始 IShellItem 接口指针。复测在系统回收站找到专用文件，经 Shell 还原后内容完全一致。安装、菜单和原生 x64 桌面验收仍待完成。
+- 回归命令和测试源码见 [平台回收验收](tests/platform-acceptance/README.md)。现有 Parallels 没有 Ubuntu GNOME 虚拟机，两个 Ubuntu 目标版本的实机验收仍待完成。

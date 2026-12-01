@@ -25,12 +25,12 @@ internal static class RecycleBin
             }
             finally { Marshal.ReleaseComObject(operation); }
         }
-        finally { Marshal.ReleaseComObject(item); }
+        finally { Marshal.Release(item); }
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int SHCreateItemFromParsingName(string path, IntPtr bindingContext,
-        ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out object item);
+        ref Guid interfaceId, out IntPtr item);
 
     [ComImport, Guid("947aab5f-0a5c-4c13-b4d6-4bf7836fc9f8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IFileOperation
@@ -50,7 +50,7 @@ internal static class RecycleBin
         void MoveItems();
         void CopyItem();
         void CopyItems();
-        void DeleteItem([MarshalAs(UnmanagedType.Interface)] object item, IntPtr sink);
+        void DeleteItem(IntPtr item, IntPtr sink);
         void DeleteItems();
         void NewItem();
         void PerformOperations();

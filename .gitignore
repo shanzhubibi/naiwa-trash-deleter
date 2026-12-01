@@ -8,3 +8,5 @@
 __pycache__/
 platforms/windows/bin/
 platforms/windows/obj/
+tests/platform-acceptance/windows/bin/
+tests/platform-acceptance/windows/obj/
