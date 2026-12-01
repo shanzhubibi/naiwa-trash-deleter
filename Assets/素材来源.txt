@@ -1,0 +1,4 @@
+奶蛙静态网格：https://github.com/gyz6666/naiwa-static-model
+网格与渲染按上游条款用于非商业用途：https://github.com/gyz6666/naiwa-static-model/blob/main/LICENSE.md
+大笑帧和原声：https://github.com/tzshuai07/naiwa
+角色权利归相应权利人。本应用供本机自用。

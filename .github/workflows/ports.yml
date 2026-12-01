@@ -1,0 +1,40 @@
+name: Windows and Linux builds
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish platforms/windows/Naiwa.csproj -c Release -r win-x64 --self-contained
+      - run: python platforms/windows/package.py platforms/windows/bin/Release/net10.0-windows/win-x64/publish dist
+      - shell: bash
+        run: |
+          cd platforms/windows/bin/Release/net10.0-windows/win-x64/publish/Assets
+          sha256sum --check --quiet SHA256SUMS
+  linux:
+    strategy:
+      matrix:
+        image: ['ubuntu:24.04', 'ubuntu:26.04']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          apt-get update
+          apt-get install -y python3 python3-gi gir1.2-gtk-4.0 python3-nautilus gstreamer1.0-plugins-base
+          if apt-cache show libgtk-4-media-gstreamer >/dev/null 2>&1; then apt-get install -y libgtk-4-media-gstreamer; fi
+          /usr/bin/python3 -m py_compile platforms/linux/*.py
+          /usr/bin/python3 platforms/linux/test_identity.py
+          ./platforms/linux/package.sh
+          dpkg-deb -I dist/naiwa-trash-deleter_1.36_all.deb
+          cd Assets
+          sha256sum --check --quiet SHA256SUMS

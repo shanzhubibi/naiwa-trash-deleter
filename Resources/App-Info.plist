@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>奶蛙删除器</string>
+<key>CFBundleDisplayName</key><string>奶蛙删除器</string>
+<key>CFBundleIdentifier</key><string>local.naiwa.deleter</string>
+<key>CFBundleExecutable</key><string>Naiwa</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>37</string>
+<key>CFBundleShortVersionString</key><string>1.36</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSServices</key><array><dict>
+<key>NSMenuItem</key><dict><key>default</key><string>喂给奶蛙……</string></dict>
+<key>NSMessage</key><string>summon</string>
+<key>NSPortName</key><string>Naiwa</string>
+<key>NSSendTypes</key><array><string>public.file-url</string><string>NSFilenamesPboardType</string></array>
+<key>NSSendFileTypes</key><array><string>public.item</string></array>
+<key>NSRequiredContext</key><dict><key>NSApplicationIdentifier</key><string>com.apple.finder</string></dict>
+</dict></array>
+<key>NSDesktopFolderUsageDescription</key><string>将你在 Finder 中确认的桌面文件移到废纸篓。</string>
+<key>NSDocumentsFolderUsageDescription</key><string>将你在 Finder 中确认的文稿移到废纸篓。</string>
+<key>NSDownloadsFolderUsageDescription</key><string>将你在 Finder 中确认的下载文件移到废纸篓。</string>
+</dict></plist>

@@ -1,0 +1,10 @@
+/.build/
+/dist/
+.DS_Store
+*.xcuserstate
+*.p12
+*.p8
+.env
+__pycache__/
+platforms/windows/bin/
+platforms/windows/obj/
