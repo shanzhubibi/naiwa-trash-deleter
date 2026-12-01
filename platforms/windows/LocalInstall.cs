@@ -8,21 +8,30 @@ internal static class LocalInstall
     {
         var install = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Programs", "NaiwaTrashDeleter");
-        var marker = Path.Combine(install, ".naiwa-install");
-        var executable = Path.Combine(install, "Naiwa.exe");
         var shortcutPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "喂给奶蛙.lnk");
-        if (Directory.Exists(install) &&
-            (File.GetAttributes(install).HasFlag(FileAttributes.ReparsePoint) || !File.Exists(marker)))
-            throw new IOException("安装目录已存在且无法确认归属。");
-
         if (uninstall && !Directory.Exists(install))
         {
             MessageBox.Show("当前用户尚未安装奶蛙。");
             return;
         }
+
         if (MessageBox.Show(uninstall ? "卸载当前用户的奶蛙删除器？" : "为当前用户安装奶蛙删除器？",
                 "奶蛙删除器", MessageBoxButton.OKCancel) != MessageBoxResult.OK)
             return;
+
+        Apply(AppContext.BaseDirectory, install, shortcutPath, uninstall);
+        MessageBox.Show(uninstall ? "已卸载奶蛙删除器。" : "已安装。可通过资源管理器的「发送到」召唤奶蛙。");
+    }
+
+    internal static void Apply(string source, string install, string shortcutPath, bool uninstall)
+    {
+        const string Owner = "NaiwaTrashDeleter";
+        var marker = Path.Combine(install, ".naiwa-install");
+        var executable = Path.Combine(install, "Naiwa.exe");
+        if (Directory.Exists(install) &&
+            (File.GetAttributes(install).HasFlag(FileAttributes.ReparsePoint) ||
+             !File.Exists(marker) || File.ReadAllText(marker) != Owner))
+            throw new IOException("安装目录已存在且无法确认归属。");
 
         var shellClass = Type.GetTypeFromProgID("WScript.Shell", throwOnError: true)!;
         dynamic shell = Activator.CreateInstance(shellClass)!;
@@ -39,11 +48,11 @@ internal static class LocalInstall
             }
             else
             {
-                var source = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+                source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(source));
                 if (!string.Equals(source, install, StringComparison.OrdinalIgnoreCase))
                 {
                     Directory.CreateDirectory(install);
-                    File.WriteAllText(marker, "NaiwaTrashDeleter");
+                    File.WriteAllText(marker, Owner);
                     foreach (var path in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
                     {
                         var destination = Path.Combine(install, Path.GetRelativePath(source, path));
@@ -54,7 +63,6 @@ internal static class LocalInstall
                 shortcut.TargetPath = executable;
                 shortcut.Save();
             }
-            MessageBox.Show(uninstall ? "已卸载奶蛙删除器。" : "已安装。可通过资源管理器的「发送到」召唤奶蛙。");
         }
         finally
         {
