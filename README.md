@@ -35,8 +35,8 @@
 | 平台 | 构建目标 | 已验证与未实测 |
 | --- | --- | --- |
 | macOS | 14.0 起，Apple 芯片与 Intel | 在 Apple 芯片 macOS 27.2.1 验证了取消、系统废纸篓和还原。macOS 14、Intel 和 Finder 右键端到端未实测。当前通过源码安装。 |
-| Windows | Windows 11 25H2 起，x64 | 在 Parallels 的 Windows 11 ARM64 中以 x64 模拟验证了安装、卸载、系统回收和还原，以及桌面文件夹从经典右键菜单触发动画。1.36.6 在该虚拟机复测了目标图标和名称的留白。原生 x64 桌面仍待复核。 |
-| Ubuntu | 24.04、26.04 LTS GNOME，x64 | 已校验安装包结构和文件身份测试。两版 GNOME 的安装、Nautilus 右键、废纸篓和还原均未实测。 |
+| Windows | Windows 11 25H2，x64 | 在 Parallels 的 Windows 11 ARM64 中以 x64 模拟验证了安装、卸载、系统回收和还原，以及桌面文件夹从经典右键菜单触发动画。1.36.6 在该虚拟机复测了目标图标和名称的留白。原生 x64 桌面交互及更早的 Windows 版本尚未实测。 |
+| Ubuntu | 24.04、26.04 LTS GNOME，x64 | 24.04 与 26.04 均通过安装、卸载、GTK 动画预览、首次指引及 Nautilus 菜单回调的自动化测试。完整 GNOME 桌面右键显示、Wayland 交互及回收还原仍待实测。 |
 
 ### 从右键找到奶蛙
 
@@ -56,7 +56,7 @@ Windows 开发构建使用 .NET 10 SDK。发布到固定目录后，运行 `plat
 dotnet publish platforms/windows/Naiwa.csproj -c Release -r win-x64 --self-contained
 ```
 
-Ubuntu 安装 `python3-gi`、`gir1.2-gtk-4.0` 和 `python3-nautilus` 后运行 `platforms/linux/install-menu.sh`，重启 Nautilus。运行 `/usr/bin/python3 platforms/linux/naiwa.py` 可单独打开预览。移除入口时，移除用户扩展目录下的 `naiwa_menu.py` 后重启 Nautilus。Windows 和 Linux 在独立窗口内播放动画。
+Ubuntu 安装 `python3-gi`、`gir1.2-gtk-4.0` 和 `python3-nautilus` 后运行 `platforms/linux/install-menu.sh`，重启 Nautilus。运行 `/usr/bin/python3 platforms/linux/naiwa.py` 可单独打开预览。移除入口时，移除用户扩展目录下的 `naiwa_menu.py` 后重启 Nautilus。Ubuntu 在独立窗口内播放动画。Windows 在桌面上播放；定位不到目标时，确认前只展示确认框。
 
 ## 源码许可与素材
 
